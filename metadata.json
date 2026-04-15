@@ -1,0 +1,6 @@
+{
+  "name": "AI PC Builder",
+  "description": "Intelligent PC configuration tool using BFS, DFS, and UCS search algorithms to find optimal builds based on budget and purpose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
