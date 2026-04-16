@@ -1,4 +1,6 @@
 import express from "express";
+import https from "https";
+import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -47,10 +49,31 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, HOST, () => {
-    console.log(`Server running on http://${displayHost}:${PORT}`);
-    console.log(`Accessible on the local network at http://<your-ip>:${PORT}`);
-  });
+  const useHttps = process.env.HTTPS === "true";
+  const protocol = useHttps ? "https" : "http";
+
+  if (useHttps) {
+    const keyPath = process.env.HTTPS_KEY;
+    const certPath = process.env.HTTPS_CERT;
+
+    if (!keyPath || !certPath) {
+      throw new Error("HTTPS enabled but HTTPS_KEY and HTTPS_CERT must be set.");
+    }
+
+    const key = fs.readFileSync(path.resolve(process.cwd(), keyPath));
+    const cert = fs.readFileSync(path.resolve(process.cwd(), certPath));
+    const httpsServer = https.createServer({ key, cert }, app);
+
+    httpsServer.listen(PORT, HOST, () => {
+      console.log(`Server running on https://${displayHost}:${PORT}`);
+      console.log(`Accessible on the local network at https://<your-ip>:${PORT}`);
+    });
+  } else {
+    app.listen(PORT, HOST, () => {
+      console.log(`Server running on http://${displayHost}:${PORT}`);
+      console.log(`Accessible on the local network at http://<your-ip>:${PORT}`);
+    });
+  }
 }
 
 startServer();
